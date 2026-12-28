@@ -2,6 +2,12 @@
 
 User-facing changes to the Forkline command-line tool, newest first.
 
+## 0.111.0 - 2026-12-28
+### Fixed
+- A runner you stop no longer has its task start again on another runner
+### Improved
+- `forkline runners stop` says before you confirm that any task the runner is working on is cancelled, and that stopping a Foreman's own runner stops the Foreman until you wake it
+
 ## 0.110.0 - 2026-12-28
 ### Improved
 - For a routine without `timeoutMinutes`, `forkline routines run` and `forkline routines backtest` show runner time as an estimate that assumes 2 hours a run, not as a maximum
