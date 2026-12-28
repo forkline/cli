@@ -242,14 +242,28 @@ function writePluginPackage(outDir, version, pluginTemplateDir) {
   fs.copyFileSync(path.join(pluginTemplateDir, 'README.md'), path.join(pkgDir, 'README.md'));
 }
 
+// In the public repository the plugin is synced beside this script; here it is in the workspace.
+function findPluginSources() {
+  const synced = path.join(__dirname, 'plugin');
+  const workspace = path.join(__dirname, '..', '..', 'packages', 'opencode-plugin');
+  const dir = [synced, workspace].find((candidate) => fs.existsSync(candidate));
+  const hint = 'In the public repository the release\'s mirror job writes them: run it again for this version with the support files, then publish again.';
+  if (!dir) {
+    console.error(`ERROR: OpenCode plugin sources not found: neither ${synced} nor ${workspace} exists. ${hint}`);
+    process.exit(1);
+  }
+  const missing = ['package.json', 'README.md', 'src'].filter((name) => !fs.existsSync(path.join(dir, name)));
+  if (missing.length > 0) {
+    console.error(`ERROR: OpenCode plugin sources are incomplete: ${dir} has no ${missing.join(', ')}. ${hint}`);
+    process.exit(1);
+  }
+  return dir;
+}
+
 function main() {
   const { assetsDir, version, outDir, requireAll } = parseArgs();
   const wrapperTemplateDir = path.join(__dirname, 'wrapper');
-  // In the public repository the plugin is synced beside this script; here it is in the workspace.
-  const syncedPluginDir = path.join(__dirname, 'plugin');
-  const pluginTemplateDir = fs.existsSync(syncedPluginDir)
-    ? syncedPluginDir
-    : path.join(__dirname, '..', '..', 'packages', 'opencode-plugin');
+  const pluginTemplateDir = findPluginSources();
 
   const resolvedAssets = path.resolve(assetsDir);
   if (!fs.existsSync(resolvedAssets) || !fs.statSync(resolvedAssets).isDirectory()) {
