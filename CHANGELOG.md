@@ -2,6 +2,13 @@
 
 User-facing changes to the Forkline command-line tool, newest first.
 
+## 0.110.0 - 2026-12-28
+### Improved
+- For a routine without `timeoutMinutes`, `forkline routines run` and `forkline routines backtest` show runner time as an estimate that assumes 2 hours a run, not as a maximum
+
+## 0.109.2 - 2026-12-28
+No user-facing changes.
+
 ## 0.109.1 - 2026-12-28
 ### Fixed
 - Version 0.109.0 was not published on npm: npm users get the OpenCode plugin and the other changes of 0.109.0 with this version
