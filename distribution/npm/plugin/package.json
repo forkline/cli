@@ -1,6 +1,6 @@
 {
   "name": "@forkline/opencode-plugin",
-  "version": "0.109.1",
+  "version": "0.110.0",
   "private": true,
   "description": "Forkline for OpenCode: /cloud continues your work on a Forkline runner",
   "type": "module",
