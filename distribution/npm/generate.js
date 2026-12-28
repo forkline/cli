@@ -215,9 +215,41 @@ function writeWrapperPackage(outDir, version, wrapperTemplateDir) {
   }
 }
 
+// The OpenCode plugin: its sources as they are, released with the CLI's version and depending on
+// exactly that CLI, so that installing the plugin installs both.
+function writePluginPackage(outDir, version, pluginTemplateDir) {
+  const pkgDir = path.join(outDir, 'opencode-plugin');
+
+  if (fs.existsSync(pkgDir)) {
+    fs.rmSync(pkgDir, { recursive: true, force: true });
+  }
+  fs.mkdirSync(pkgDir, { recursive: true });
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(pluginTemplateDir, 'package.json'), 'utf8'));
+  delete pkg.private;
+  delete pkg.scripts;
+  delete pkg.devDependencies;
+  // The mirrored sources say which release wrote them; publish-npm.sh refuses them under another.
+  if (pkg.version !== '0.0.0-placeholder' && pkg.version !== version) {
+    pkg.forklineSourceVersion = pkg.version;
+  }
+  pkg.version = version;
+  pkg.repository = { type: 'git', url: REPO_URL };
+  pkg.dependencies = { '@forkline/cli': version };
+  fs.writeFileSync(path.join(pkgDir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
+
+  fs.cpSync(path.join(pluginTemplateDir, 'src'), path.join(pkgDir, 'src'), { recursive: true });
+  fs.copyFileSync(path.join(pluginTemplateDir, 'README.md'), path.join(pkgDir, 'README.md'));
+}
+
 function main() {
   const { assetsDir, version, outDir, requireAll } = parseArgs();
   const wrapperTemplateDir = path.join(__dirname, 'wrapper');
+  // In the public repository the plugin is synced beside this script; here it is in the workspace.
+  const syncedPluginDir = path.join(__dirname, 'plugin');
+  const pluginTemplateDir = fs.existsSync(syncedPluginDir)
+    ? syncedPluginDir
+    : path.join(__dirname, '..', '..', 'packages', 'opencode-plugin');
 
   const resolvedAssets = path.resolve(assetsDir);
   if (!fs.existsSync(resolvedAssets) || !fs.statSync(resolvedAssets).isDirectory()) {
@@ -257,8 +289,9 @@ function main() {
 
   console.log(`Generating wrapper package...`);
   writeWrapperPackage(outDir, version, wrapperTemplateDir);
+  writePluginPackage(outDir, version, pluginTemplateDir);
 
-  console.log(`Done. Generated ${found} platform package(s) + wrapper in ${outDir}`);
+  console.log(`Done. Generated ${found} platform package(s) + wrapper + OpenCode plugin in ${outDir}`);
 }
 
 main();
