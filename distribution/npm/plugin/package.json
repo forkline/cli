@@ -1,0 +1,38 @@
+{
+  "name": "@forkline/opencode-plugin",
+  "version": "0.109.1",
+  "private": true,
+  "description": "Forkline for OpenCode: /cloud continues your work on a Forkline runner",
+  "type": "module",
+  "exports": {
+    ".": "./src/server.js",
+    "./server": "./src/server.js",
+    "./tui": "./src/tui.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "forkline",
+    "opencode",
+    "opencode-plugin",
+    "runner"
+  ],
+  "license": "MIT",
+  "homepage": "https://forkline.dev/docs/runners/opencode-plugin",
+  "scripts": {
+    "lint": "eslint .",
+    "check": "tsc -p tsconfig.json",
+    "test": "node --test 'test/*.test.js'"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^26.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.3.0",
+    "typescript": "~6.0.0"
+  }
+}
